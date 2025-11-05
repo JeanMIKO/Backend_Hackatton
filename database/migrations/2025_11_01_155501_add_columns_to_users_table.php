@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('phone')->nullable()->after('email');
             $table->foreignId('role_id')->constrained()->onDelete('cascade')->after('phone');
-            $table->foreignId('localisation_id')->nullable()->constrained()->onDelete('set null')->after('role_id');
+            $table->foreignId('localisation_id')->nullable()->constrained()->onDelete('cascade')->after('role_id');
             $table->string('avatar')->nullable()->after('localisation_id');
             $table->boolean('is_active')->default(true)->after('avatar');
         });

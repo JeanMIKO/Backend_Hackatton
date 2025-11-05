@@ -15,16 +15,20 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
+            $table->foreignId('subcategory_id')->constrained()->onDelete('cascade');
             $table->foreignId('localisation_id')->constrained()->onDelete('cascade');
             $table->string('title');
             $table->text('description');
-            $table->enum('type', ['donation', 'sale', 'exchange']);
+            $table->enum('type', ['don', 'vente', 'echange']);
             $table->decimal('price', 10, 2)->nullable();
-             $table->enum('status', ['available', 'reserved', 'completed'])->default('available');
-            $table->enum('condition', ['new', 'good', 'used'])->default('good');
-            $table->integer('views_count')->default(0);
-            $table->integer('favorites_count')->default(0);
-            $table->boolean('is_urgent')->default(false);
+            $table->enum('status', ['disponible', 'reserve', 'donne', 'termine'])->default('disponible');
+            $table->enum('condition', ['neuf', 'bon_etat', 'usage'])->default('bon_etat');
+            $table->enum('public_cible', ['tous', 'ong', 'artisans', 'familles'])->default('tous');
+            $table->integer('quantite')->default(1);
+            $table->string('unite')->nullable();
+            $table->boolean('est_urgent')->default(false);
+            $table->integer('vues_count')->default(0);
+            $table->integer('favoris_count')->default(0);
             $table->timestamps();
         });
     }

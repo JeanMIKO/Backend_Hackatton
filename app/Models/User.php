@@ -8,7 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -26,6 +26,7 @@ class User extends Authenticatable
         'role_id',
         'localisation_id',
         'avatar',
+        'description',
         'is_active'
     ];
 
@@ -39,6 +40,7 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+
     /**
      * Get the attributes that should be cast.
      *
@@ -49,6 +51,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -57,9 +60,9 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    public function location()
+    public function localisation()
     {
-        return $this->belongsTo(Location::class);
+        return $this->belongsTo(Localisation::class);
     }
 
     public function listings()
@@ -80,22 +83,12 @@ class User extends Authenticatable
 
     public function transactionsAsSeller()
     {
-        return $this->hasMany(Transaction::class, 'seller_id');
+        return $this->hasMany(Transaction::class, 'vendeur_id');
     }
 
     public function transactionsAsBuyer()
     {
-        return $this->hasMany(Transaction::class, 'buyer_id');
-    }
-
-    public function reviewsGiven()
-    {
-        return $this->hasMany(Review::class, 'reviewer_id');
-    }
-
-    public function reviewsReceived()
-    {
-        return $this->hasMany(Review::class, 'reviewed_user_id');
+        return $this->hasMany(Transaction::class, 'acheteur_id');
     }
 
     public function favorites()
@@ -108,24 +101,66 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
+    public function preference()
+    {
+        return $this->hasOne(UserPreference::class);
+    }
+
+    public function isParticular()
+    {
+        return $this->role->name === 'particulier';
+    }
+
+    public function isOng()
+    {
+        return $this->role->name === 'ong';
+    }
+
+    public function isArtisan()
+    {
+        return $this->role->name === 'artisan';
+    }
+
+    public function isEnterprise()
+    {
+        return $this->role->name === 'entreprise';
+    }
+
     public function isAdmin()
     {
         return $this->role->name === 'admin';
     }
 
-    public function isDonor()
+    public function canListItems()
     {
-        return $this->role->name === 'donor';
+        return in_array($this->role->name, ['particulier', 'entreprise']);
     }
 
-    public function isSeller()
+    public function canReserveItems()
     {
-        return $this->role->name === 'seller';
+        return in_array($this->role->name, ['particulier', 'ong', 'artisan']);
     }
 
-    public function isBeneficiary()
+    public function getUserTypeAttribute()
     {
-        return $this->role->name === 'beneficiary';
+        return [
+            'particulier' => 'Particulier',
+            'ong' => 'ONG',
+            'artisan' => 'Artisan',
+            'entreprise' => 'Entreprise',
+            'admin' => 'Administrateur'
+        ][$this->role->name] ?? 'Utilisateur';
+    }
+
+    // Notifications
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new \App\Notifications\VerifyEmail);
+    }
+
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new \App\Notifications\ResetPassword($token));
     }
 }
 

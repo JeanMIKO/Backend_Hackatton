@@ -14,14 +14,13 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('listing_id')->constrained()->onDelete('cascade');
-            $table->foreignId('seller_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('buyer_id')->constrained('users')->onDelete('cascade');
-            $table->enum('transaction_type', ['donation', 'sale', 'exchange']);
-            $table->enum('status', ['pending', 'confirmed', 'completed'])->default('pending');
-            $table->decimal('price', 10, 2)->nullable();
-            $table->text('meeting_address')->nullable();
-            $table->timestamp('meeting_date')->nullable();
-            $table->timestamp('completed_at')->nullable();
+            $table->foreignId('vendeur_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('acheteur_id')->constrained('users')->onDelete('cascade');
+            $table->enum('type_transaction', ['don', 'vente', 'echange']);
+            $table->enum('statut', ['en_attente', 'confirme', 'termine', 'annule'])->default('en_attente');
+            $table->decimal('prix', 10, 2)->nullable();
+            $table->text('adresse_rdv')->nullable();
+            $table->timestamp('date_rdv')->nullable();
             $table->timestamps();
         });
     }
