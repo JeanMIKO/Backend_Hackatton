@@ -39,9 +39,9 @@ class Listing extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function location()
+    public function localisation()
     {
-        return $this->belongsTo(Location::class);
+        return $this->belongsTo(Localisation::class);
     }
 
     public function images()

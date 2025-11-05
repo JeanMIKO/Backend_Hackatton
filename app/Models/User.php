@@ -59,7 +59,7 @@ class User extends Authenticatable
 
     public function location()
     {
-        return $this->belongsTo(Location::class);
+        return $this->belongsTo(Localisation::class);
     }
 
     public function listings()

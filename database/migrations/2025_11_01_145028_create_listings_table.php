@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('description');
             $table->enum('type', ['donation', 'sale', 'exchange']);
             $table->decimal('price', 10, 2)->nullable();
-             $table->enum('status', ['available', 'reserved', 'completed'])->default('available');
+            $table->enum('status', ['available', 'reserved', 'completed'])->default('available');
             $table->enum('condition', ['new', 'good', 'used'])->default('good');
             $table->integer('views_count')->default(0);
             $table->integer('favorites_count')->default(0);
